@@ -63,7 +63,7 @@
     </div>
 
     <div class="section">
-        <h3>SIM実績</h3>
+        <h3>SIM実績（月間目標：200件）</h3>
         <div id="sim_history_box" class="sim-input-row" style="display:none;">
             <div id="sim_13_row" class="sim-input-item" style="display:none;">
                 <span style="font-size:13px; font-weight:bold;">13時報告の数値:</span>
@@ -81,6 +81,10 @@
                     <button onclick="changeSIM(-1)">-</button>
                     <span id="sim_now" class="count-val">0</span>
                     <button onclick="changeSIM(1)">+</button>
+                </div>
+                <div>
+                    <span style="font-size:12px;color:#666;">前日累計:</span>
+                    <input type="number" id="sim_prev_total" value="0" class="total-input" readonly>
                 </div>
             </div>
         </div>
@@ -116,17 +120,17 @@
         document.getElementById('date_label').innerText = `Update: ${y}/${m}/${d} ${hh}:${mm}`;
     });
 
-    let Y_DATA = {};
+    let Y_DATA = { sim: 0 };
 
     const kpiItems = [
-        { id: 'kakeho', name: '１５分カケホ' },
-        { id: 'saikyo', name: '最強保護' },
-        { id: 'whoscall', name: 'whoscall' },
-        { id: 'unext', name: 'U-NEXT' },
-        { id: 'unext_existing', name: 'U-NEXT（既存）' }, 
-        { id: 'hikari', name: 'ひかり' },
-        { id: 'turbo', name: 'Turbo' },
-        { id: 'denki', name: 'でんき' },
+        { id: 'kakeho', name: '１５分カケホ', goal: 140 },
+        { id: 'saikyo', name: '最強保護', goal: 140 },
+        { id: 'whoscall', name: 'whoscall', goal: 140 },
+        { id: 'unext', name: 'U-NEXT', goal: 31 },
+        { id: 'unext_existing', name: 'U-NEXT（既存）', goal: 5 },
+        { id: 'hikari', name: 'ひかり', goal: 8 },
+        { id: 'turbo', name: 'Turbo', goal: 5 },
+        { id: 'denki', name: 'でんき', goal: 8 },
         { id: 'c1_sv', name: 'Ｓｖ', p: '１枚目' },
         { id: 'c1_pk', name: 'Ｐｋ', p: '１枚目' },
         { id: 'c1_go', name: 'Ｇｏ', p: '１枚目' },
@@ -135,24 +139,23 @@
         { id: 'c2_pk', name: 'Ｐｋ', p: '２枚目' },
         { id: 'c2_go', name: 'Ｇｏ', p: '２枚目' },
         { id: 'c2_pr', name: 'Ｐｒ', p: '２枚目' },
-        { id: 'hosho', name: '交換保証' },
-        { id: 'appcare', name: 'AppCare' },
-        { id: 'mochikomi', name: '持込保証' },
-        { id: 'rusuban', name: '留守番電話' },
-        { id: 'anshin', name: '安心サポート' },
-        { id: 'rpay', name: '楽天ペイ設定数' },
-        { id: 'enq', name: 'アンケ回答数' }
+        { id: 'hosho', name: '交換保証', goal: 29 },
+        { id: 'appcare', name: 'AppCare', goal: 38 },
+        { id: 'warikomi', name: '割込通話', goal: 50 },
+        { id: 'rusuban', name: '留守番電話', goal: 60 },
+        { id: 'rpay', name: '楽天ペイ設定数', goal: 40 },
+        { id: 'enq', name: 'アンケ回答数', goal: 40 }
     ];
 
     const pp3rdItems = [
-        { id: 'adguard', name: 'ADGuard' },
-        { id: 'pikapro', name: 'ピカプロDX' },
-        { id: 'aosbox', name: 'AOSBOX' }
+        { id: 'adguard', name: 'ADGuard', goal: 8 },
+        { id: 'pikapro', name: 'ピカプロDX', goal: 5 },
+        { id: 'aosbox', name: 'AOSBOX', goal: 5 }
     ];
 
     const hotDeviceItems = [
-        { id: 'galaxys26', name: 'GalaxyS26' },
-        { id: 'reno15a', name: 'Reno15A' }
+        { id: 'galaxys26', name: 'GalaxyS26', goal: 6 },
+        { id: 'reno15a', name: 'Reno15A', goal: 8 }
     ];
 
     const allItems = [...kpiItems, ...pp3rdItems, ...hotDeviceItems];
@@ -162,8 +165,10 @@
         items.forEach(item => {
             Y_DATA[item.id] = 0;
             let label = item.name;
-            if(item.id.startsWith('c1_') || item.id.startsWith('c2_')) {
+            if (item.id.startsWith('c1_') || item.id.startsWith('c2_')) {
                 label = `(${item.p}) ${item.name}`;
+            } else if (item.goal !== undefined) {
+                label = `${item.name}（月間目標：${item.goal}件）`;
             }
             container.innerHTML += `<div class="item"><span class="item-label">${label}</span><div class="controls"><div class="counter-group"><button onclick="changeKPI('${item.id}', -1)">-</button><span id="${item.id}_now" class="count-val">0</span><button onclick="changeKPI('${item.id}', 1)">+</button></div><div><span style="font-size:12px;color:#666;">累計:</span><input type="number" id="${item.id}_total" value="0" class="total-input" readonly></div></div></div>`;
         });
@@ -175,16 +180,22 @@
 
     function importFromReport() {
         const text = document.getElementById('import_text').value;
-        if(!text) return alert("貼り付けてください");
-        
+        if (!text) return alert("貼り付けてください");
+
+        // SIMの終業時点累計を取り込み
+        const simMatch = text.match(/終業時点[：:：]\s*\d+件[／/](\d+)件/);
+        const simVal = simMatch ? parseInt(simMatch[1], 10) : 0;
+        Y_DATA.sim = simVal;
+        document.getElementById('sim_prev_total').value = simVal;
+
         const parts1 = text.split("（内訳：１枚目）");
         const parts2 = text.split("（内訳：２枚目）");
-        
+
         const area1 = parts1[1] ? parts1[1].split("（内訳：２枚目）")[0] : "";
         const area2 = parts2[1] ? parts2[1].split("交換保証")[0] : "";
 
         allItems.forEach(item => {
-            let targetText = text; 
+            let targetText = text;
             if (item.p === '１枚目') targetText = area1;
             if (item.p === '２枚目') targetText = area2;
 
@@ -197,10 +208,10 @@
                 let regexStr = item.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
                 regex = new RegExp(regexStr + "[ ]?[：:：][ ]?\\d+件[／/](\\d+)件");
             }
-            
+
             const match = targetText.match(regex);
-            const val = match ? parseInt(match[1]) : 0;
-            
+            const val = match ? parseInt(match[1], 10) : 0;
+
             Y_DATA[item.id] = val;
             document.getElementById(item.id + '_total').value = val;
             document.getElementById(item.id + '_now').innerText = "0";
@@ -212,7 +223,7 @@
         document.getElementById('label_13').className = (val == 13) ? 'active-report' : '';
         document.getElementById('label_16').className = (val == 16) ? 'active-report' : '';
         document.getElementById('label_last').className = (val == 'last') ? 'active-report' : '';
-        
+
         document.getElementById('sim_history_box').style.display = (val == 13) ? 'none' : 'flex';
         document.getElementById('sim_13_row').style.display = (val == 16 || val == 'last') ? 'flex' : 'none';
         document.getElementById('sim_16_row').style.display = (val == 'last') ? 'flex' : 'none';
@@ -222,13 +233,13 @@
 
     function changeSIM(v) {
         const el = document.getElementById('sim_now');
-        el.innerText = Math.max(0, parseInt(el.innerText) + v);
+        el.innerText = Math.max(0, parseInt(el.innerText, 10) + v);
     }
 
     function changeKPI(id, v) {
         const nowEl = document.getElementById(id + '_now');
         const totEl = document.getElementById(id + '_total');
-        let nowVal = parseInt(nowEl.innerText);
+        let nowVal = parseInt(nowEl.innerText, 10);
         if (v > 0) nowVal++; else if (nowVal > 0) nowVal--;
         nowEl.innerText = nowVal;
         totEl.value = Y_DATA[id] + nowVal;
@@ -236,48 +247,52 @@
 
     function generateReport() {
         const type = document.querySelector('input[name="rtype"]:checked').value;
-        const currentInput = parseInt(document.getElementById('sim_now').innerText);
-        
-        let s13 = parseInt(document.getElementById('sim_13_val').value) || 0;
-        let s16 = parseInt(document.getElementById('sim_16_gain').value) || 0;
+        const currentInput = parseInt(document.getElementById('sim_now').innerText, 10);
+        const simPrev = parseInt(document.getElementById('sim_prev_total').value, 10) || 0;
+
+        let s13 = parseInt(document.getElementById('sim_13_val').value, 10) || 0;
+        let s16 = parseInt(document.getElementById('sim_16_gain').value, 10) || 0;
         let sLast = 0;
 
         if (type == "13") {
             s13 = currentInput;
-            document.getElementById('sim_13_val').value = s13; 
+            document.getElementById('sim_13_val').value = s13;
         } else if (type == "16") {
             s16 = currentInput;
             document.getElementById('sim_16_gain').value = s16;
         } else if (type == "last") {
             sLast = currentInput;
         }
-        
-        const r = (id) => ({ n: parseInt(document.getElementById(id+'_now').innerText), t: parseInt(document.getElementById(id+'_total').value) });
 
-        let report = `【定時報告／佐世保５番街店】\n\n★ＳＩＭ（〜時まで獲得数／累計）\n\n`;
-        
-        if(type == "13") {
+        const r = (id) => ({
+            n: parseInt(document.getElementById(id + '_now').innerText, 10),
+            t: parseInt(document.getElementById(id + '_total').value, 10)
+        });
+
+        let report = `【定時報告／佐世保５番街店】\n\n★ＳＩＭ（〜時まで獲得数／累計）\n月間目標値：200件\n\n`;
+
+        if (type == "13") {
             report += `13時時点：${s13}件\n16時時点：0件／0件\n終業時点：0件／0件\n`;
-        } else if(type == "16") {
-            report += `13時時点：${s13}件\n16時時点：${s16}件／${s13+s16}件\n終業時点：0件／0件\n`;
+        } else if (type == "16") {
+            report += `13時時点：${s13}件\n16時時点：${s16}件／${simPrev + s13 + s16}件\n終業時点：0件／0件\n`;
         } else {
-            report += `13時時点：${s13}件\n16時時点：${s16}件／${s13+s16}件\n終業時点：${sLast}件／${s13+s16+sLast}件\n`;
+            report += `13時時点：${s13}件\n16時時点：${s16}件／${simPrev + s13 + s16}件\n終業時点：${sLast}件／${simPrev + s13 + s16 + sLast}件\n`;
         }
-        
+
         report += `---------------------------------\n\n★ＫＰＩ（〜時まで獲得数／累計）\n\n`;
-        
-        report += `１５分カケホ：${r('kakeho').n}件／${r('kakeho').t}件\n`;
-        report += `最強保護：${r('saikyo').n}件／${r('saikyo').t}件\n`;
-        report += `whoscall：${r('whoscall').n}件／${r('whoscall').t}件\n`;
-        report += `U-NEXT：${r('unext').n}件／${r('unext').t}件\n`;
-        report += `U-NEXT（既存）：${r('unext_existing').n}件／${r('unext_existing').t}件\n\n`;
 
-        report += `ひかり：${r('hikari').n}件／${r('hikari').t}件\n`;
-        report += `Turbo：${r('turbo').n}件／${r('turbo').t}件\n`;
-        report += `でんき：${r('denki').n}件／${r('denki').t}件\n\n\n`;
+        report += `１５分カケホ：${r('kakeho').n}件／${r('kakeho').t}件 月間目標：140件\n`;
+        report += `最強保護：${r('saikyo').n}件／${r('saikyo').t}件 月間目標：140件\n`;
+        report += `whoscall：${r('whoscall').n}件／${r('whoscall').t}件 月間目標：140件\n`;
+        report += `U-NEXT：${r('unext').n}件／${r('unext').t}件 月間目標：31件\n`;
+        report += `U-NEXT（既存）：${r('unext_existing').n}件／${r('unext_existing').t}件 月間目標：5件\n\n`;
 
-        const cids = ['c1_sv','c1_pk','c1_go','c1_pr','c2_sv','c2_pk','c2_go','c2_pr'];
-        report += `カード：${cids.reduce((s, id) => s + r(id).n, 0)}件／${cids.reduce((s, id) => s + r(id).t, 0)}件\n（内訳：１枚目）\n`;
+        report += `ひかり：${r('hikari').n}件／${r('hikari').t}件 月間目標：8件\n`;
+        report += `Turbo：${r('turbo').n}件／${r('turbo').t}件 月間目標：5件\n`;
+        report += `でんき：${r('denki').n}件／${r('denki').t}件 月間目標：8件\n\n\n`;
+
+        const cids = ['c1_sv', 'c1_pk', 'c1_go', 'c1_pr', 'c2_sv', 'c2_pk', 'c2_go', 'c2_pr'];
+        report += `カード：${cids.reduce((s, id) => s + r(id).n, 0)}件／${cids.reduce((s, id) => s + r(id).t, 0)}件 月間目標：30件\n（内訳：１枚目）\n`;
         report += `↪︎Ｓｖ：${r('c1_sv').n}件／${r('c1_sv').t}件\n`;
         report += `↪︎Ｐｋ：${r('c1_pk').n}件／${r('c1_pk').t}件\n`;
         report += `↪︎Ｇｏ：${r('c1_go').n}件／${r('c1_go').t}件\n`;
@@ -288,26 +303,25 @@
         report += `↪︎Ｇｏ：${r('c2_go').n}件／${r('c2_go').t}件\n`;
         report += `↪︎Ｐｒ：${r('c2_pr').n}件／${r('c2_pr').t}件\n\n`;
 
-        report += `交換保証：${r('hosho').n}件／${r('hosho').t}件\n`;
-        report += `AppCare：${r('appcare').n}件／${r('appcare').t}件\n`;
-        report += `持込保証：${r('mochikomi').n}件／${r('mochikomi').t}件\n`;
-        report += `留守番電話：${r('rusuban').n}件／${r('rusuban').t}件\n`;
-        report += `安心サポート：${r('anshin').n}件／${r('anshin').t}件\n\n`;
-        
-        report += `楽天ペイ設定数：${r('rpay').n}件／${r('rpay').t}件\n`;
-        report += `アンケ回答数：${r('enq').n}件／${r('enq').t}件\n`;
+        report += `交換保証：${r('hosho').n}件／${r('hosho').t}件 月間目標：29件\n`;
+        report += `AppCare：${r('appcare').n}件／${r('appcare').t}件 月間目標：38件\n`;
+        report += `割込通話：${r('warikomi').n}件／${r('warikomi').t}件 月間目標：50件\n`;
+        report += `留守番電話：${r('rusuban').n}件／${r('rusuban').t}件 月間目標：60件\n\n`;
+
+        report += `楽天ペイ設定数：${r('rpay').n}件／${r('rpay').t}件 月間目標：40件\n`;
+        report += `アンケ回答数：${r('enq').n}件／${r('enq').t}件 月間目標：40件\n`;
         report += `---------------------------------\n\n★3rdPP（〜時まで獲得数／累計）\n\n`;
 
-        report += `ADGuard：${r('adguard').n}件／${r('adguard').t}件\n`;
-        report += `ピカプロDX：${r('pikapro').n}件／${r('pikapro').t}件\n`;
-        report += `AOSBOX：${r('aosbox').n}件／${r('aosbox').t}件\n\n`;
+        report += `ADGuard：${r('adguard').n}件／${r('adguard').t}件 月間目標：8件\n`;
+        report += `ピカプロDX：${r('pikapro').n}件／${r('pikapro').t}件 月間目標：5件\n`;
+        report += `AOSBOX：${r('aosbox').n}件／${r('aosbox').t}件 月間目標：5件\n\n`;
         report += `---------------------------------\n\n★熱い端末他（〜時まで獲得数／累計）\n\n`;
 
-        report += `GalaxyS26：${r('galaxys26').n}件／${r('galaxys26').t}件\n`;
-        report += `Reno15A：${r('reno15a').n}件／${r('reno15a').t}件\n`;
+        report += `GalaxyS26：${r('galaxys26').n}件／${r('galaxys26').t}件 月間目標：6件\n`;
+        report += `Reno15A：${r('reno15a').n}件／${r('reno15a').t}件 月間目標：8件\n`;
 
         document.getElementById('report_text').value = report;
-        document.getElementById('report_text').scrollIntoView({behavior: "smooth"});
+        document.getElementById('report_text').scrollIntoView({ behavior: "smooth" });
     }
 
     function copyReport() {

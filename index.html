@@ -155,7 +155,8 @@
 
     const hotDeviceItems = [
         { id: 'galaxys26', name: 'GalaxyS26', goal: 6 },
-        { id: 'reno15a', name: 'Reno15A', goal: 8 }
+        { id: 'reno15a', name: 'Reno15A', goal: 8 },
+        { id: 'find', name: 'Find', goal: 2 }
     ];
 
     const allItems = [...kpiItems, ...pp3rdItems, ...hotDeviceItems];
@@ -206,7 +207,7 @@
                 regex = new RegExp("U-NEXT[ ]?[：:：][ ]?\\d+件[／/](\\d+)件(?!\\s*[（\\(]既存[）\\)])");
             } else {
                 let regexStr = item.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-                regex = new RegExp(regexStr + "[ ]?[：:：][ ]?\\d+件[／/](\\d+)件");
+                regex = new RegExp(regexStr + "\\s*[：:：]\\s*\\d+件[／/](\\d+)件");
             }
 
             const match = targetText.match(regex);
@@ -318,6 +319,7 @@
 
         report += `GalaxyS26：${r('galaxys26').n}件／${r('galaxys26').t}件 月間目標：6件\n`;
         report += `Reno15A：${r('reno15a').n}件／${r('reno15a').t}件 月間目標：8件\n`;
+        report += `Find : ${r('find').n}件／${r('find').t}件 月間目標：2件`;
 
         document.getElementById('report_text').value = report;
         document.getElementById('report_text').scrollIntoView({ behavior: "smooth" });

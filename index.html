@@ -1,3 +1,24 @@
+ご提示いただいた新しいFMT（月間目標値の変更）に合わせてプログラムを更新しました。
+
+### 主な変更点（月間目標値）
+
+* **SIM**：200件 → **150件**
+* **U-NEXT**：31件 → **29件**
+* **Turbo**：4件 → **5件**
+* **でんき**：8件 → **6件**
+* **カード**：20件 → **22件**
+* **交換保証**：23件 → **24件**
+* **AppCare**：23件 → **12件**
+* **割込通話**：50件 → **38件**
+* **留守番電話**：60件 → **77件**
+
+※その他の項目（１５分カケホ、最強保護、whoscall、U-NEXT（既存）、ひかり、楽天ペイ設定数、アンケ回答数、3rdPP、熱い端末他）は変更ありません。
+
+---
+
+### 更新後のプログラム
+
+```html
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -63,7 +84,7 @@
     </div>
 
     <div class="section">
-        <h3>SIM実績（月間目標：200件）</h3>
+        <h3>SIM実績（月間目標：150件）</h3>
         <div id="sim_history_box" class="sim-input-row" style="display:none;">
             <div id="sim_13_row" class="sim-input-item" style="display:none;">
                 <span style="font-size:13px; font-weight:bold;">13時報告の数値:</span>
@@ -126,11 +147,11 @@
         { id: 'kakeho', name: '１５分カケホ', goal: 130 },
         { id: 'saikyo', name: '最強保護', goal: 130 },
         { id: 'whoscall', name: 'whoscall', goal: 130 },
-        { id: 'unext', name: 'U-NEXT', goal: 31 },
+        { id: 'unext', name: 'U-NEXT', goal: 29 },
         { id: 'unext_existing', name: 'U-NEXT（既存）', goal: 5 },
         { id: 'hikari', name: 'ひかり', goal: 0 },
-        { id: 'turbo', name: 'Turbo', goal: 4 },
-        { id: 'denki', name: 'でんき', goal: 8 },
+        { id: 'turbo', name: 'Turbo', goal: 5 },
+        { id: 'denki', name: 'でんき', goal: 6 },
         { id: 'c1_sv', name: 'Ｓｖ', p: '１枚目' },
         { id: 'c1_pk', name: 'Ｐｋ', p: '１枚目' },
         { id: 'c1_go', name: 'Ｇｏ', p: '１枚目' },
@@ -139,10 +160,10 @@
         { id: 'c2_pk', name: 'Ｐｋ', p: '２枚目' },
         { id: 'c2_go', name: 'Ｇｏ', p: '２枚目' },
         { id: 'c2_pr', name: 'Ｐｒ', p: '２枚目' },
-        { id: 'hosho', name: '交換保証', goal: 23 },
-        { id: 'appcare', name: 'AppCare', goal: 23 },
-        { id: 'warikomi', name: '割込通話', goal: 50 },
-        { id: 'rusuban', name: '留守番電話', goal: 60 },
+        { id: 'hosho', name: '交換保証', goal: 24 },
+        { id: 'appcare', name: 'AppCare', goal: 12 },
+        { id: 'warikomi', name: '割込通話', goal: 38 },
+        { id: 'rusuban', name: '留守番電話', goal: 77 },
         { id: 'rpay', name: '楽天ペイ設定数', goal: 40 },
         { id: 'enq', name: 'アンケ回答数', goal: 40 }
     ];
@@ -270,7 +291,7 @@
             t: parseInt(document.getElementById(id + '_total').value, 10)
         });
 
-        let report = `【定時報告／佐世保５番街店】\n\n★ＳＩＭ（〜時まで獲得数／累計）\n月間目標値：200件\n\n`;
+        let report = `【定時報告／佐世保５番街店】\n\n★ＳＩＭ（〜時まで獲得数／累計）\n月間目標値：150件\n\n`;
 
         if (type == "13") {
             report += `13時時点：${s13}件\n16時時点：0件／0件\n終業時点：0件／0件\n`;
@@ -285,15 +306,15 @@
         report += `１５分カケホ：${r('kakeho').n}件／${r('kakeho').t}件 月間目標：130件\n`;
         report += `最強保護：${r('saikyo').n}件／${r('saikyo').t}件 月間目標：130件\n`;
         report += `whoscall：${r('whoscall').n}件／${r('whoscall').t}件 月間目標：130件\n`;
-        report += `U-NEXT：${r('unext').n}件／${r('unext').t}件 月間目標：31件\n`;
+        report += `U-NEXT：${r('unext').n}件／${r('unext').t}件 月間目標：29件\n`;
         report += `U-NEXT（既存）：${r('unext_existing').n}件／${r('unext_existing').t}件 月間目標：5件\n\n`;
 
         report += `ひかり：${r('hikari').n}件／${r('hikari').t}件 月間目標：0件\n`;
-        report += `Turbo：${r('turbo').n}件／${r('turbo').t}件 月間目標：4件\n`;
-        report += `でんき：${r('denki').n}件／${r('denki').t}件 月間目標：8件\n\n\n`;
+        report += `Turbo：${r('turbo').n}件／${r('turbo').t}件 月間目標：5件\n`;
+        report += `でんき：${r('denki').n}件／${r('denki').t}件 月間目標：6件\n\n\n`;
 
         const cids = ['c1_sv', 'c1_pk', 'c1_go', 'c1_pr', 'c2_sv', 'c2_pk', 'c2_go', 'c2_pr'];
-        report += `カード：${cids.reduce((s, id) => s + r(id).n, 0)}件／${cids.reduce((s, id) => s + r(id).t, 0)}件 月間目標：20件\n（内訳：１枚目）\n`;
+        report += `カード：${cids.reduce((s, id) => s + r(id).n, 0)}件／${cids.reduce((s, id) => s + r(id).t, 0)}件 月間目標：22件\n（内訳：１枚目）\n`;
         report += `↪︎Ｓｖ：${r('c1_sv').n}件／${r('c1_sv').t}件\n`;
         report += `↪︎Ｐｋ：${r('c1_pk').n}件／${r('c1_pk').t}件\n`;
         report += `↪︎Ｇｏ：${r('c1_go').n}件／${r('c1_go').t}件\n`;
@@ -304,10 +325,10 @@
         report += `↪︎Ｇｏ：${r('c2_go').n}件／${r('c2_go').t}件\n`;
         report += `↪︎Ｐｒ：${r('c2_pr').n}件／${r('c2_pr').t}件\n\n`;
 
-        report += `交換保証：${r('hosho').n}件／${r('hosho').t}件 月間目標：23件\n`;
-        report += `AppCare：${r('appcare').n}件／${r('appcare').t}件 月間目標：23件\n`;
-        report += `割込通話：${r('warikomi').n}件／${r('warikomi').t}件 月間目標：50件\n`;
-        report += `留守番電話：${r('rusuban').n}件／${r('rusuban').t}件 月間目標：60件\n`;
+        report += `交換保証：${r('hosho').n}件／${r('hosho').t}件 月間目標：24件\n`;
+        report += `AppCare：${r('appcare').n}件／${r('appcare').t}件 月間目標：12件\n`;
+        report += `割込通話：${r('warikomi').n}件／${r('warikomi').t}件 月間目標：38件\n`;
+        report += `留守番電話：${r('rusuban').n}件／${r('rusuban').t}件 月間目標：77件\n`;
         report += `楽天ペイ設定数：${r('rpay').n}件／${r('rpay').t}件 月間目標：40件\n`;
         report += `アンケ回答数：${r('enq').n}件／${r('enq').t}件 月間目標：40件\n`;
         report += `---------------------------------\n\n★3rdPP（〜時まで獲得数／累計）\n\n`;
@@ -335,3 +356,5 @@
 </script>
 </body>
 </html>
+
+```
